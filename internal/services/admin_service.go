@@ -59,7 +59,7 @@ func (s *AdminService) CreateDoctor(ctx context.Context, actor utils.Actor, req 
 		PasswordHash: hash,
 		Role:         utils.RoleDoctor,
 		Specialty:    strings.TrimSpace(req.Specialty),
-		IsActive:     true,
+		IsActive:     false,
 	}
 	if err := s.users.Create(ctx, u); err != nil {
 		if errors.Is(err, utils.ErrDuplicate) {
@@ -85,7 +85,7 @@ func (s *AdminService) CreateReceptionist(ctx context.Context, actor utils.Actor
 		Email:        strings.ToLower(strings.TrimSpace(req.Email)),
 		PasswordHash: hash,
 		Role:         utils.RoleReceptionist,
-		IsActive:     true,
+		IsActive:     false,
 	}
 	if err := s.users.Create(ctx, u); err != nil {
 		if errors.Is(err, utils.ErrDuplicate) {
