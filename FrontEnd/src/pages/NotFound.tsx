@@ -1,0 +1,2 @@
+import { Box, Button, Typography } from '@mui/material'; import { useNavigate } from 'react-router-dom';
+export default function NotFound() { const navigate = useNavigate(); return (<Box sx={{ height: '100vh', display: 'grid', placeItems: 'center', textAlign: 'center' }}><Typography variant="h3" fontWeight={800} color="primary.main">404</Typography><Typography variant="h6" gutterBottom>الصفحة غير موجودة</Typography><Button variant="contained" onClick={() => navigate('/login')} sx={{ mt: 2 }}>العودة</Button></Box>); }
