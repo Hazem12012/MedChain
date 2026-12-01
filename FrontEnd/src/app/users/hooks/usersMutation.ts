@@ -2,7 +2,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { notify } from "@/core/components/notify";
 import { usersApi } from "../api/usersApi";
-import type {  UpdateDoctorStatusPayload } from "../types";
+import type { UpdateUserStatusPayload } from "../types";
 
 
 
@@ -26,19 +26,19 @@ export function useCreateReceptionist() {
   });
 }
 
-export function useUpdateDoctorStatus() {
+export function useUpdateUserStatus() {
   return useMutation({
     mutationFn: ({
       id,
       ...payload
-    }: UpdateDoctorStatusPayload & { id: number }) =>
-      usersApi.updateDoctorStatus(id, payload),
+    }: UpdateUserStatusPayload & { id: number }) =>
+      usersApi.updateUserStatus(id, payload),
     onSuccess: (user) => {
       notify.success(
-        `Doctor ${user.is_active ? "activated" : "deactivated"}`,
+        `User ${user.is_active ? "activated" : "deactivated"}`,
         user.name,
       );
     },
-    onError: (error) => notify.error(error, "Could not update doctor status"),
+    onError: (error) => notify.error(error, "Could not update user status"),
   });
 }

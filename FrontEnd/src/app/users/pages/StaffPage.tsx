@@ -98,6 +98,7 @@ export function StaffPage() {
         </SectionCard>
       </Stack>
 
+{/* create (dr / rece) */}
       <CreateStaffDialog
         kind={dialog ?? 'doctor'}
         open={dialog !== null}

@@ -4,7 +4,7 @@ import { DataTable, type Column } from '@/core/components/DataTable';
 import { ROLES } from '@/core/types';
 import { formatDateTime, roleLabel } from '@/core/utils/format';
 
-import { useUpdateDoctorStatus } from '../hooks/useUsers';
+import { useUpdateUserStatus } from '../hooks/useUsers';
 import type { StaffUser } from '../types';
 
 interface RecentStaffTableProps {
@@ -15,7 +15,7 @@ interface RecentStaffTableProps {
 }
 
 export function RecentStaffTable({ data, isLoading, error, onRetry }: RecentStaffTableProps) {
-  const update = useUpdateDoctorStatus();
+  const update = useUpdateUserStatus();
   const busyId = update.isPending ? update.variables?.id : undefined;
 
   const columns: Column<StaffUser>[] = [
@@ -45,26 +45,21 @@ export function RecentStaffTable({ data, isLoading, error, onRetry }: RecentStaf
     {
       key: 'status',
       header: 'Status',
-      render: (u) =>
-        u.role === ROLES.DOCTOR ? (
-          <Switch.Root
-            size="sm"
-            colorPalette="teal"
-            checked={u.is_active}
-            disabled={busyId === u.id}
-            onCheckedChange={(e) => update.mutate({ id: u.id, is_active: e.checked })}
-          >
-            <Switch.HiddenInput />
-            <Switch.Control />
-            <Switch.Label>
-              <Text textStyle="xs">{u.is_active ? 'Active' : 'Inactive'}</Text>
-            </Switch.Label>
-          </Switch.Root>
-        ) : (
-          <Badge colorPalette={u.is_active ? 'green' : 'gray'}>
-            {u.is_active ? 'Active' : 'Inactive'}
-          </Badge>
-        ),
+      render: (u) => (
+        <Switch.Root
+          size="sm"
+          colorPalette="teal"
+          checked={u.is_active}
+          disabled={busyId === u.id}
+          onCheckedChange={(e) => update.mutate({ id: u.id, is_active: e.checked })}
+        >
+          <Switch.HiddenInput />
+          <Switch.Control />
+          <Switch.Label>
+            <Text textStyle="xs">{u.is_active ? 'Active' : 'Inactive'}</Text>
+          </Switch.Label>
+        </Switch.Root>
+      ),
     },
     { key: 'updated', header: 'Updated', render: (u) => formatDateTime(u.updated_at) },
   ];

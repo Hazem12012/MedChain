@@ -15,10 +15,13 @@ export interface CreateReceptionistPayload {
   password: string;
 }
 
-/** dto.UpdateDoctorStatusRequest */
-export interface UpdateDoctorStatusPayload {
+/** dto.UpdateUserStatusRequest */
+export interface UpdateUserStatusPayload {
   is_active: boolean;
 }
+
+/** @deprecated Use UpdateUserStatusPayload */
+export type UpdateDoctorStatusPayload = UpdateUserStatusPayload;
 
 export interface FilterParams extends PageParams {
   role?: string;
