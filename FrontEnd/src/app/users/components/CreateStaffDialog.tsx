@@ -1,8 +1,8 @@
 import { Input } from '@chakra-ui/react';
 import { useState } from 'react';
 
-import { FormDialog } from '@/core/components/FormDialog';
-import { FormField } from '@/core/components/FormField';
+import { FormDialog } from '@/core/components/form/FormDialog';
+import { FormField } from '@/core/components/form/FormField';
 import { useForm } from '@/core/hooks/useForm';
 import { getFieldErrors } from '@/core/utils/errors';
 import { hasErrors } from '@/core/utils/validation';

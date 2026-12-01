@@ -169,6 +169,7 @@ export function DoctorPatientDetailPage() {
         onClose={() => setSessionOpen(false)}
       />
       <EditNotesDialog
+        key={editTarget?.id ?? 'none'}
         patientId={patient.id}
         session={editTarget}
         onClose={() => setEditTarget(null)}

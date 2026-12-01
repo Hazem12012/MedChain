@@ -1,24 +1,25 @@
 package handler
 
 import (
+	"strconv"
+	"strings"
+
 	"github.com/gin-gonic/gin"
 
 	"medchain/internal/dto"
 	"medchain/internal/helper"
 	"medchain/internal/services"
+	"medchain/internal/utils"
 )
 
-// AdminHandler handles super-admin (/api/v1/admin/*) endpoints.
 type AdminHandler struct {
 	admin *services.AdminService
 }
 
-// NewAdminHandler constructs an AdminHandler.
 func NewAdminHandler(admin *services.AdminService) *AdminHandler {
 	return &AdminHandler{admin: admin}
 }
 
-// CreateDoctor handles POST /api/v1/admin/doctors.
 func (h *AdminHandler) CreateDoctor(c *gin.Context) {
 	var req dto.CreateDoctorRequest
 	if !helper.BindJSON(c, &req) {
@@ -32,7 +33,6 @@ func (h *AdminHandler) CreateDoctor(c *gin.Context) {
 	helper.Created(c, "doctor created successfully", res)
 }
 
-// CreateReceptionist handles POST /api/v1/admin/receptionists.
 func (h *AdminHandler) CreateReceptionist(c *gin.Context) {
 	var req dto.CreateReceptionistRequest
 	if !helper.BindJSON(c, &req) {
@@ -46,7 +46,6 @@ func (h *AdminHandler) CreateReceptionist(c *gin.Context) {
 	helper.Created(c, "receptionist created successfully", res)
 }
 
-// UpdateDoctorStatus handles PATCH /api/v1/admin/doctors/:id/status.
 func (h *AdminHandler) UpdateDoctorStatus(c *gin.Context) {
 	doctorID, ok := helper.ParseID(c, "id")
 	if !ok {
@@ -64,7 +63,6 @@ func (h *AdminHandler) UpdateDoctorStatus(c *gin.Context) {
 	helper.OK(c, "doctor status updated", res)
 }
 
-// ListRequests handles GET /api/v1/admin/requests.
 func (h *AdminHandler) ListRequests(c *gin.Context) {
 	status := c.Query("status")
 	pagination := helper.PaginationFrom(c)
@@ -76,7 +74,6 @@ func (h *AdminHandler) ListRequests(c *gin.Context) {
 	helper.OK(c, "access requests retrieved", res)
 }
 
-// DecideRequest handles PATCH /api/v1/admin/requests/:id.
 func (h *AdminHandler) DecideRequest(c *gin.Context) {
 	requestID, ok := helper.ParseID(c, "id")
 	if !ok {
@@ -94,7 +91,6 @@ func (h *AdminHandler) DecideRequest(c *gin.Context) {
 	helper.OK(c, "access request updated", res)
 }
 
-// ListPatients handles GET /api/v1/admin/patients.
 func (h *AdminHandler) ListPatients(c *gin.Context) {
 	search := helper.SearchQuery(c)
 	pagination := helper.PaginationFrom(c)
@@ -106,7 +102,6 @@ func (h *AdminHandler) ListPatients(c *gin.Context) {
 	helper.OK(c, "patients retrieved", res)
 }
 
-// CreatePatient handles POST /api/v1/admin/patients.
 func (h *AdminHandler) CreatePatient(c *gin.Context) {
 	var req dto.CreatePatientRequest
 	if !helper.BindJSON(c, &req) {
@@ -120,7 +115,6 @@ func (h *AdminHandler) CreatePatient(c *gin.Context) {
 	helper.Created(c, "patient created successfully", res)
 }
 
-// AssignDoctor handles POST /api/v1/admin/patients/:id/assign.
 func (h *AdminHandler) AssignDoctor(c *gin.Context) {
 	patientID, ok := helper.ParseID(c, "id")
 	if !ok {
@@ -136,4 +130,27 @@ func (h *AdminHandler) AssignDoctor(c *gin.Context) {
 		return
 	}
 	helper.OK(c, "doctor assigned to patient", res)
+}
+
+
+func (h *AdminHandler) ListStaff(c *gin.Context) {
+	role := strings.TrimSpace(c.Query("role"))
+	var isActive *bool
+	if raw := strings.TrimSpace(c.Query("is_active")); raw != "" {
+		v, err := strconv.ParseBool(raw)
+		if err != nil {
+			helper.Fail(c, utils.BadRequest("is_active must be true or false"))
+			return
+		}
+		isActive = &v
+	}
+
+	search := helper.SearchQuery(c)
+	pagination := helper.PaginationFrom(c)
+	res, err := h.admin.ListStaff(c.Request.Context(), helper.ActorFrom(c), role, isActive, search, pagination)
+	if err != nil {
+		helper.Fail(c, err)
+		return
+	}
+	helper.OK(c, "staff retrieved", res)
 }

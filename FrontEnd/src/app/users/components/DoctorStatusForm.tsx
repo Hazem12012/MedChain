@@ -1,49 +1,67 @@
-import { Button, HStack, Input, Switch, Text } from '@chakra-ui/react';
-import { useState, type FormEvent } from 'react';
-import { FiSave } from 'react-icons/fi';
+import { Button, HStack, SimpleGrid } from '@chakra-ui/react';
+import { FiRotateCcw } from 'react-icons/fi';
 
-import { FormField } from '@/core/components/FormField';
+import { SearchInput } from '@/core/components';
+import BaseSelect from '@/core/components/form/BaseSelect';
 import { SectionCard } from '@/core/components/SectionCard';
 
-import { useUpdateDoctorStatus } from '../hooks/useUsers';
+import { RolesOptions, StatusOptions } from '../utils/enum';
 
-/** Activate / deactivate any doctor by ID (PATCH /admin/doctors/:id/status). */
-export function DoctorStatusForm() {
-  const [doctorId, setDoctorId] = useState('');
-  const [active, setActive] = useState(true);
-  const update = useUpdateDoctorStatus();
+interface DoctorStatusFormProps {
+  search: string;
+  role: string;
+  status: string;
+  onSearchChange: (value: string) => void;
+  onRoleChange: (value: string) => void;
+  onStatusChange: (value: string) => void;
+  onReset: () => void;
+}
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    const id = Number(doctorId);
-    if (!id) return;
-    update.mutate({ id, is_active: active });
-  };
+export function DoctorStatusForm({
+  search,
+  role,
+  status,
+  onSearchChange,
+  onRoleChange,
+  onStatusChange,
+  onReset,
+}: DoctorStatusFormProps) {
+  const hasFilters = search.trim() !== '' || role !== 'all' || status !== 'all';
 
   return (
-    <SectionCard title="Doctor status by ID">
-      <form onSubmit={submit}>
-        <HStack align="end" gap="4" wrap="wrap">
-          <FormField label="Doctor ID" maxW="40">
-            <Input type="number" min={1} value={doctorId} onChange={(e) => setDoctorId(e.target.value)} />
-          </FormField>
-          <Switch.Root
-            colorPalette="teal"
-            checked={active}
-            onCheckedChange={(e) => setActive(e.checked)}
-            pb="2"
-          >
-            <Switch.HiddenInput />
-            <Switch.Control />
-            <Switch.Label>
-              <Text>{active ? 'Active' : 'Inactive'}</Text>
-            </Switch.Label>
-          </Switch.Root>
-          <Button type="submit" colorPalette="teal" loading={update.isPending} disabled={!Number(doctorId)}>
-            <FiSave /> Update
+    <SectionCard
+      title="Filter staff"
+      actions={
+        hasFilters && (
+          <Button size="xs" variant="ghost" onClick={onReset}>
+            <FiRotateCcw /> Reset
           </Button>
+        )
+      }
+    >
+      <SimpleGrid columns={{ base: 1, md: 3 }} gap="4" alignItems="end">
+        <SearchInput
+          value={search}
+          placeholder="Search by name, email or ID"
+          onChange={onSearchChange}
+        />
+        <BaseSelect
+          options={RolesOptions}
+          label="Role"
+          placeholder="Select role"
+          value={[role]}
+          onValueChange={(e) => onRoleChange(e.value[0] ?? 'all')}
+        />
+        <HStack align="end" w="full">
+          <BaseSelect
+            options={StatusOptions}
+            label="Status"
+            placeholder="Select status"
+            value={[status]}
+            onValueChange={(e) => onStatusChange(e.value[0] ?? 'all')}
+          />
         </HStack>
-      </form>
+      </SimpleGrid>
     </SectionCard>
   );
 }

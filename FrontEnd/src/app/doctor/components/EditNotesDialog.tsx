@@ -1,12 +1,12 @@
 import { Textarea } from '@chakra-ui/react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
-import { FormDialog } from '@/core/components/FormDialog';
-import { FormField } from '@/core/components/FormField';
+
 import { getFieldErrors } from '@/core/utils/errors';
 
 import { useUpdateSessionNotes } from '../hooks/useDoctor';
 import type { Session } from '../types';
+import { FormDialog, FormField } from '@/core/components';
 
 interface EditNotesDialogProps {
   patientId: number;
@@ -15,14 +15,9 @@ interface EditNotesDialogProps {
 }
 
 export function EditNotesDialog({ patientId, session, onClose }: EditNotesDialogProps) {
-  const [notes, setNotes] = useState('');
+  const [notes, setNotes] = useState(session?.notes ?? '');
   const [error, setError] = useState<string>();
   const update = useUpdateSessionNotes(patientId);
-
-  useEffect(() => {
-    setNotes(session?.notes ?? '');
-    setError(undefined);
-  }, [session]);
 
   const submit = async () => {
     if (!notes.trim()) {

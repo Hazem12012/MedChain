@@ -1,17 +1,22 @@
-import { Badge, HStack, IconButton, Switch, Text } from '@chakra-ui/react';
-import { FiX } from 'react-icons/fi';
+import { Badge, Switch, Text } from '@chakra-ui/react';
 
 import { DataTable, type Column } from '@/core/components/DataTable';
 import { ROLES } from '@/core/types';
 import { formatDateTime, roleLabel } from '@/core/utils/format';
 
-import { useForgetStaff, useRecentStaff, useUpdateDoctorStatus } from '../hooks/useUsers';
+import { useUpdateDoctorStatus } from '../hooks/useUsers';
 import type { StaffUser } from '../types';
 
-export function RecentStaffTable() {
-  const { data, isLoading } = useRecentStaff();
+interface RecentStaffTableProps {
+  data?: StaffUser[];
+  isLoading: boolean;
+  error: unknown;
+  onRetry: () => void;
+}
+
+export function RecentStaffTable({ data, isLoading, error, onRetry }: RecentStaffTableProps) {
   const update = useUpdateDoctorStatus();
-  const forget = useForgetStaff();
+  const busyId = update.isPending ? update.variables?.id : undefined;
 
   const columns: Column<StaffUser>[] = [
     { key: 'id', header: 'ID', width: '70px', render: (u) => `#${u.id}` },
@@ -20,9 +25,9 @@ export function RecentStaffTable() {
       header: 'Name',
       render: (u) => (
         <>
-          <Text fontWeight="medium">{u.name}</Text>
+          <Text fontWeight="medium">{u.name || "- - -"}</Text>
           <Text textStyle="xs" color="fg.muted">
-            {u.email}
+            {u.email || "- - -"}
           </Text>
         </>
       ),
@@ -31,42 +36,37 @@ export function RecentStaffTable() {
       key: 'role',
       header: 'Role',
       render: (u) => (
-        <Badge colorPalette={u.role === ROLES.RECEPTIONIST ? 'purple' : 'blue'}>{roleLabel(u.role)}</Badge>
+        <Badge colorPalette={u.role === ROLES.RECEPTIONIST ? 'purple' : 'blue'}>
+          {roleLabel(u.role)}
+        </Badge>
       ),
     },
-    { key: 'specialty', header: 'Specialty', render: (u) => u.specialty || '—' },
+    { key: 'specialty', header: 'Specialty', render: (u) => u.specialty || ' - - -' },
     {
       key: 'status',
-      header: 'Active',
+      header: 'Status',
       render: (u) =>
         u.role === ROLES.DOCTOR ? (
           <Switch.Root
             size="sm"
             colorPalette="teal"
             checked={u.is_active}
-            disabled={update.isPending}
+            disabled={busyId === u.id}
             onCheckedChange={(e) => update.mutate({ id: u.id, is_active: e.checked })}
           >
             <Switch.HiddenInput />
             <Switch.Control />
+            <Switch.Label>
+              <Text textStyle="xs">{u.is_active ? 'Active' : 'Inactive'}</Text>
+            </Switch.Label>
           </Switch.Root>
         ) : (
-          <Badge colorPalette={u.is_active ? 'green' : 'gray'}>{u.is_active ? 'Active' : 'Inactive'}</Badge>
+          <Badge colorPalette={u.is_active ? 'green' : 'gray'}>
+            {u.is_active ? 'Active' : 'Inactive'}
+          </Badge>
         ),
     },
     { key: 'updated', header: 'Updated', render: (u) => formatDateTime(u.updated_at) },
-    {
-      key: 'actions',
-      header: '',
-      align: 'end',
-      render: (u) => (
-        <HStack justify="end">
-          <IconButton aria-label="Remove from list" size="xs" variant="ghost" onClick={() => forget(u.id)}>
-            <FiX />
-          </IconButton>
-        </HStack>
-      ),
-    },
   ];
 
   return (
@@ -75,8 +75,10 @@ export function RecentStaffTable() {
       data={data}
       rowKey={(u) => u.id}
       isLoading={isLoading}
-      emptyTitle="No staff created yet"
-      emptyDescription="Doctors and receptionists you create from this browser will appear here."
+      error={error}
+      onRetry={onRetry}
+      emptyTitle="No staff found"
+      emptyDescription="Try adjusting your search or filters, or create a new doctor or receptionist."
     />
   );
 }

@@ -1,11 +1,11 @@
 import { useMutation } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import { notify } from '@/core/components/Toaster';
 import { useAuth } from '@/core/hooks/useAuth';
 import { CORE_PATHS } from '@/core/routes/paths';
 
 import { authApi } from '../api/authApi';
+import { notify } from '@/core/components/notify';
 
 export function useLogin() {
   const { signIn } = useAuth();

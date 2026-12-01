@@ -1,22 +1,22 @@
-import { Button, HStack } from '@chakra-ui/react';
-import { useState } from 'react';
-import { FiPlus, FiUsers } from 'react-icons/fi';
+import { Button, HStack } from "@chakra-ui/react";
+import { useState } from "react";
+import { FiPlus, FiUsers } from "react-icons/fi";
 
-import { PageHeader } from '@/core/components/PageHeader';
-import { PaginationBar } from '@/core/components/PaginationBar';
-import { PatientForm1Dialog } from '@/core/components/PatientForm1Dialog';
-import { SearchInput } from '@/core/components/SearchInput';
-import { useDebounce } from '@/core/hooks/useDebounce';
-import { usePagination } from '@/core/hooks/usePagination';
+import { PageHeader } from "@/core/components/PageHeader";
+import { PaginationBar } from "@/core/components/PaginationBar";
+import { PatientForm1Dialog } from "@/core/components/PatientForm1Dialog";
+import { SearchInput } from "@/core/components/form/SearchInput";
+import { useDebounce } from "@/core/hooks/useDebounce";
+import { usePagination } from "@/core/hooks/usePagination";
 
-import { AdminPatientsTable } from '../components/AdminPatientsTable';
-import { AssignDoctorDialog } from '../components/AssignDoctorDialog';
-import { useAdminPatients, useCreateAdminPatient } from '../hooks/usePatients';
-import type { AdminPatient } from '../types';
+import { AdminPatientsTable } from "../components/AdminPatientsTable";
+import { AssignDoctorDialog } from "../components/AssignDoctorDialog";
+import { useAdminPatients, useCreateAdminPatient } from "../hooks/usePatients";
+import type { AdminPatient } from "../types";
 
 export function AdminPatientsPage() {
   const { page, limit, setPage, setLimit, reset } = usePagination();
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState("");
   const q = useDebounce(search.trim());
   const [createOpen, setCreateOpen] = useState(false);
   const [assignTarget, setAssignTarget] = useState<AdminPatient | null>(null);
@@ -55,7 +55,11 @@ export function AdminPatientsPage() {
         onRetry={() => query.refetch()}
         onAssign={setAssignTarget}
       />
-      <PaginationBar meta={query.data?.meta} onPageChange={setPage} onLimitChange={setLimit} />
+      <PaginationBar
+        meta={query.data?.meta}
+        onPageChange={setPage}
+        onLimitChange={setLimit}
+      />
 
       <PatientForm1Dialog
         open={createOpen}
@@ -67,7 +71,10 @@ export function AdminPatientsPage() {
         isSubmitting={create.isPending}
         serverError={create.error}
       />
-      <AssignDoctorDialog patient={assignTarget} onClose={() => setAssignTarget(null)} />
+      <AssignDoctorDialog
+        patient={assignTarget}
+        onClose={() => setAssignTarget(null)}
+      />
     </>
   );
 }
