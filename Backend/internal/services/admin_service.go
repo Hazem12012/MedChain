@@ -126,6 +126,43 @@ func (s *AdminService) SetDoctorStatus(
 	return &resp, nil
 }
 
+// ListStaff returns a paginated, filterable list of doctors and receptionists.
+func (s *AdminService) ListStaff(
+	ctx context.Context,
+	actor utils.Actor,
+	role string,
+	isActive *bool,
+	search string,
+	p utils.Pagination,
+) (dto.PaginatedData[dto.UserResponse], error) {
+	if err := s.ensureAdmin(ctx, actor); err != nil {
+		return dto.PaginatedData[dto.UserResponse]{}, err
+	}
+
+	normRole := strings.TrimSpace(role)
+	if normRole == "all" {
+		normRole = ""
+	}
+	if normRole != "" && normRole != utils.RoleDoctor && normRole != utils.RoleReceptionist {
+		return dto.PaginatedData[dto.UserResponse]{}, utils.BadRequest("role must be doctor or receptionist")
+	}
+
+	page, err := s.users.ListStaff(ctx, repository.StaffFilter{
+		Role:     normRole,
+		IsActive: isActive,
+		Search:   strings.TrimSpace(search),
+	}, p)
+	if err != nil {
+		return dto.PaginatedData[dto.UserResponse]{}, utils.Internal(err)
+	}
+
+	items := make([]dto.UserResponse, 0, len(page.Items))
+	for i := range page.Items {
+		items = append(items, dto.ToUserResponse(&page.Items[i]))
+	}
+	return dto.NewPaginated(items, page.Meta), nil
+}
+
 // ListPatients returns a paginated, searchable list of all patients with medical details.
 func (s *AdminService) ListPatients(
 	ctx context.Context,

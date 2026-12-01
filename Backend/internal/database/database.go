@@ -1,18 +1,16 @@
 package database
 
 import (
-	"context"
-	"fmt"
-	"time"
-
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
-
 	"medchain/internal/config"
 	"medchain/internal/helper"
 	"medchain/internal/models"
 	"medchain/internal/utils"
+	"context"
+	"fmt"
+	"time"
 )
 
 // Connect opens and verifies the PostgreSQL connection pool via GORM.

@@ -54,6 +54,7 @@ func New(deps Dependencies) *gin.Engine {
 	admin := protected.Group("/admin")
 	admin.Use(middleware.RoleRequired(utils.RoleAdminDoctor))
 	{
+		admin.GET("/staff", deps.AdminHandler.ListStaff)
 		admin.POST("/doctors", deps.AdminHandler.CreateDoctor)
 		admin.POST("/receptionists", deps.AdminHandler.CreateReceptionist)
 		admin.PATCH("/doctors/:id/status", deps.AdminHandler.UpdateDoctorStatus)
@@ -72,18 +73,16 @@ func New(deps Dependencies) *gin.Engine {
 		patients.GET("/mine", deps.ReceptionistHandler.ListMyPatients)
 	}
 
-	// Doctor routes (admin_doctor also has full medical access)
+	// Doctor routes 
 	doctor := protected.Group("/doctor")
 	doctor.Use(middleware.RoleRequired(utils.RoleDoctor, utils.RoleAdminDoctor))
 	{
 		doctor.GET("/patients", deps.DoctorHandler.ListAssignedPatients)
-
 		patientGuard := middleware.PatientAccessGuard(deps.PatientRepo, "id")
 		doctor.GET("/patients/:id", patientGuard, deps.DoctorHandler.GetPatient)
 		doctor.PUT("/patients/:id/onboarding", patientGuard, deps.DoctorHandler.CompleteOnboarding)
 		doctor.POST("/patients/:id/sessions", patientGuard, deps.DoctorHandler.CreateSession)
 		doctor.GET("/patients/:id/sessions", patientGuard, deps.DoctorHandler.ListSessions)
-
 		doctor.PATCH("/sessions/:id/notes", deps.DoctorHandler.UpdateSessionNotes)
 		doctor.POST("/patients/:id/request-access", middleware.RoleRequired(utils.RoleDoctor), deps.DoctorHandler.RequestAccess)
 	}

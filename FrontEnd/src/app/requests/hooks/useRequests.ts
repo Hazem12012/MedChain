@@ -1,10 +1,10 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { notify } from '@/core/components/Toaster';
 
 import { requestsApi } from '../api/requestsApi';
 import type { RequestsParams } from '../types';
 import { requestKeys } from '../utils';
+import { notify } from '@/core/components/notify';
 
 export function useAccessRequests(params: RequestsParams) {
   return useQuery({

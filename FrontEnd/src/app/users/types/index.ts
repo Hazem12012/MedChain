@@ -1,4 +1,4 @@
-import type { User } from '@/core/types';
+import type { PageParams, User } from '@/core/types';
 
 /** dto.CreateDoctorRequest */
 export interface CreateDoctorPayload {
@@ -18,6 +18,12 @@ export interface CreateReceptionistPayload {
 /** dto.UpdateDoctorStatusRequest */
 export interface UpdateDoctorStatusPayload {
   is_active: boolean;
+}
+
+export interface FilterParams extends PageParams {
+  role?: string;
+  is_active?: boolean;
+  q?: string;
 }
 
 export type StaffUser = User;

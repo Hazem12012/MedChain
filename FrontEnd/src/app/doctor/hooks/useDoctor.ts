@@ -1,8 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-
-import { notify } from '@/core/components/Toaster';
-
 import { doctorApi } from '../api/doctorApi';
+import { doctorKeys } from '../utils';
+import { notify } from '@/core/components/notify';
 import type {
   CreateSessionPayload,
   DoctorPatientsParams,
@@ -10,7 +9,6 @@ import type {
   RequestAccessPayload,
   SessionsParams,
 } from '../types';
-import { doctorKeys } from '../utils';
 
 export function useDoctorPatients(params: DoctorPatientsParams) {
   return useQuery({

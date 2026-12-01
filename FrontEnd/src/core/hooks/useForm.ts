@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 
 /** Form state helper: values, setter per field, reset. */
-export function useForm<T extends Record<string, string>>(initial: T) {
+export function useForm<T extends { [K in keyof T]: string }>(initial: T) {
   const [values, setValues] = useState<T>(initial);
 
   const setField = useCallback(

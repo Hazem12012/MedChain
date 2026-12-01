@@ -1,11 +1,11 @@
-import { Input, Textarea } from '@chakra-ui/react';
-import { useState } from 'react';
+import { Input, Textarea } from "@chakra-ui/react";
+import { useState } from "react";
 
-import { FormDialog } from '@/core/components/FormDialog';
-import { FormField } from '@/core/components/FormField';
-import { getFieldErrors } from '@/core/utils/errors';
+import { FormDialog } from "@/core/components/form/FormDialog";
+import { FormField } from "@/core/components/form/FormField";
+import { getFieldErrors } from "@/core/utils/errors";
 
-import { useRequestAccess } from '../hooks/useDoctor';
+import { useRequestAccess } from "../hooks/useDoctor";
 
 interface RequestAccessDialogProps {
   open: boolean;
@@ -14,9 +14,15 @@ interface RequestAccessDialogProps {
 }
 
 /** POST /doctor/patients/:id/request-access (doctor role). */
-export function RequestAccessDialog({ open, onClose, defaultPatientId }: RequestAccessDialogProps) {
-  const [patientId, setPatientId] = useState(defaultPatientId ? String(defaultPatientId) : '');
-  const [reason, setReason] = useState('');
+export function RequestAccessDialog({
+  open,
+  onClose,
+  defaultPatientId,
+}: RequestAccessDialogProps) {
+  const [patientId, setPatientId] = useState(
+    defaultPatientId ? String(defaultPatientId) : "",
+  );
+  const [reason, setReason] = useState("");
   const [error, setError] = useState<string>();
   const request = useRequestAccess();
 
@@ -29,12 +35,15 @@ export function RequestAccessDialog({ open, onClose, defaultPatientId }: Request
   const submit = async () => {
     const id = Number(patientId);
     if (!Number.isInteger(id) || id <= 0) {
-      setError('Enter a valid patient ID');
+      setError("Enter a valid patient ID");
       return;
     }
     try {
-      await request.mutateAsync({ patientId: id, reason: reason.trim() || undefined });
-      setReason('');
+      await request.mutateAsync({
+        patientId: id,
+        reason: reason.trim() || undefined,
+      });
+      setReason("");
       close();
     } catch {
       /* toast shown by hook */
@@ -49,10 +58,14 @@ export function RequestAccessDialog({ open, onClose, defaultPatientId }: Request
       onSubmit={submit}
       submitLabel="Send request"
       isSubmitting={request.isPending}
-      size="sm"
-    >
+      size="sm">
       <FormField label="Patient ID" required error={error}>
-        <Input type="number" min={1} value={patientId} onChange={(e) => setPatientId(e.target.value)} />
+        <Input
+          type="number"
+          min={1}
+          value={patientId}
+          onChange={(e) => setPatientId(e.target.value)}
+        />
       </FormField>
       <FormField label="Reason" error={getFieldErrors(request.error).reason}>
         <Textarea

@@ -1,14 +1,14 @@
-import { Input, SimpleGrid, Textarea } from '@chakra-ui/react';
-import { useState } from 'react';
+import { Input, SimpleGrid, Textarea } from "@chakra-ui/react";
+import { useState } from "react";
 
-import { FormDialog } from '@/core/components/FormDialog';
-import { FormField } from '@/core/components/FormField';
-import { SelectInput } from '@/core/components/SelectInput';
-import { BLOOD_TYPES, type BloodType } from '@/core/types';
-import { getFieldErrors } from '@/core/utils/errors';
+import { FormDialog } from "@/core/components/form/FormDialog";
+import { FormField } from "@/core/components/form/FormField";
+import { SelectInput } from "@/core/components/SelectInput";
+import { BLOOD_TYPES, type BloodType } from "@/core/types";
+import { getFieldErrors } from "@/core/utils/errors";
 
-import { useCompleteOnboarding } from '../hooks/useDoctor';
-import type { DoctorPatient } from '../types';
+import { useCompleteOnboarding } from "../hooks/useDoctor";
+import type { DoctorPatient } from "../types";
 
 const BLOOD_OPTIONS = BLOOD_TYPES.map((b) => ({ label: b, value: b }));
 
@@ -19,10 +19,16 @@ interface OnboardingDialogProps {
 }
 
 /** Form_2 medical onboarding dialog (PUT /doctor/patients/:id/onboarding). */
-export function OnboardingDialog({ patient, open, onClose }: OnboardingDialogProps) {
-  const [bloodType, setBloodType] = useState<BloodType>(patient.blood_type ?? 'O+');
-  const [allergies, setAllergies] = useState(patient.allergies ?? '');
-  const [chronic, setChronic] = useState(patient.chronic_conditions ?? '');
+export function OnboardingDialog({
+  patient,
+  open,
+  onClose,
+}: OnboardingDialogProps) {
+  const [bloodType, setBloodType] = useState<BloodType>(
+    patient.blood_type ?? "O+",
+  );
+  const [allergies, setAllergies] = useState(patient.allergies ?? "");
+  const [chronic, setChronic] = useState(patient.chronic_conditions ?? "");
   const mutation = useCompleteOnboarding(patient.id);
   const fields = getFieldErrors(mutation.error);
 
@@ -47,8 +53,7 @@ export function OnboardingDialog({ patient, open, onClose }: OnboardingDialogPro
       onSubmit={submit}
       submitLabel="Save medical profile"
       isSubmitting={mutation.isPending}
-      size="lg"
-    >
+      size="lg">
       <SimpleGrid columns={{ base: 1, md: 2 }} gap="4">
         <FormField label="Patient">
           <Input value={patient.name} readOnly />

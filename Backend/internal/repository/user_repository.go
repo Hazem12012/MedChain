@@ -7,7 +7,15 @@ import (
 	"gorm.io/gorm"
 
 	"medchain/internal/models"
+	"medchain/internal/utils"
 )
+
+// StaffFilter filters clinic staff queries (doctors & receptionists).
+type StaffFilter struct {
+	Role     string
+	IsActive *bool
+	Search   string
+}
 
 // UserRepository abstracts persistence operations for clinic staff accounts.
 type UserRepository interface {
@@ -15,6 +23,7 @@ type UserRepository interface {
 	GetByID(ctx context.Context, id uint) (*models.User, error)
 	GetByEmail(ctx context.Context, email string) (*models.User, error)
 	UpdateActiveStatus(ctx context.Context, id uint, isActive bool) (*models.User, error)
+	ListStaff(ctx context.Context, filter StaffFilter, p utils.Pagination) (utils.Page[models.User], error)
 }
 
 type gormUserRepository struct {
@@ -59,4 +68,31 @@ func (r *gormUserRepository) UpdateActiveStatus(ctx context.Context, id uint, is
 	}
 	u.IsActive = isActive
 	return &u, nil
+}
+
+func (r *gormUserRepository) ListStaff(ctx context.Context, filter StaffFilter, p utils.Pagination) (utils.Page[models.User], error) {
+	q := conn(ctx, r.db).Model(&models.User{}).
+		Where("role IN ?", []string{utils.RoleDoctor, utils.RoleReceptionist})
+
+	if filter.Role != "" {
+		q = q.Where("role = ?", filter.Role)
+	}
+	if filter.IsActive != nil {
+		q = q.Where("is_active = ?", *filter.IsActive)
+	}
+	if filter.Search != "" {
+		like := "%" + filter.Search + "%"
+		q = q.Where("name ILIKE ? OR email ILIKE ? OR specialty ILIKE ? OR CAST(id AS TEXT) ILIKE ?", like, like, like, like)
+	}
+
+	var total int64
+	if err := q.Count(&total).Error; err != nil {
+		return utils.Page[models.User]{}, wrapDBError("count staff", err)
+	}
+
+	var items []models.User
+	if err := q.Order("created_at DESC").Offset(p.Offset()).Limit(p.Limit).Find(&items).Error; err != nil {
+		return utils.Page[models.User]{}, wrapDBError("list staff", err)
+	}
+	return utils.NewPage(items, p, total), nil
 }

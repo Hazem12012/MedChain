@@ -1,10 +1,10 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { notify } from '@/core/components/Toaster';
 
 import { patientsApi } from '../api/patientsApi';
 import type { AdminPatientsParams } from '../types';
 import { patientKeys } from '../utils/queryKeys';
+import { notify } from '@/core/components/notify';
 
 export function useAdminPatients(params: AdminPatientsParams) {
   return useQuery({
