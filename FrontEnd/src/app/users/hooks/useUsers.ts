@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { usersApi } from '../api/usersApi';
-import type { UpdateDoctorStatusPayload } from '../types';
+import type { UpdateUserStatusPayload } from '../types';
 import { staffKeys } from '../utils/queryKeys';
 import { notify } from '@/core/components/notify';
 
@@ -28,15 +28,15 @@ export function useCreateReceptionist() {
   });
 }
 
-export function useUpdateDoctorStatus() {
+export function useUpdateUserStatus() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, ...payload }: UpdateDoctorStatusPayload & { id: number }) =>
-      usersApi.updateDoctorStatus(id, payload),
+    mutationFn: ({ id, ...payload }: UpdateUserStatusPayload & { id: number }) =>
+      usersApi.updateUserStatus(id, payload),
     onSuccess: (user) => {
       qc.invalidateQueries({ queryKey: staffKeys.lists() });
-      notify.success(`Doctor ${user.is_active ? 'activated' : 'deactivated'}`, user.name);
+      notify.success(`User ${user.is_active ? 'activated' : 'deactivated'}`, user.name);
     },
-    onError: (error) => notify.error(error, 'Could not update doctor status'),
+    onError: (error) => notify.error(error, 'Could not update user status'),
   });
 }

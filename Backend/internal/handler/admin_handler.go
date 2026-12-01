@@ -63,6 +63,23 @@ func (h *AdminHandler) UpdateDoctorStatus(c *gin.Context) {
 	helper.OK(c, "doctor status updated", res)
 }
 
+func (h *AdminHandler) UpdateUserStatus(c *gin.Context) {
+	userID, ok := helper.ParseID(c, "id")
+	if !ok {
+		return
+	}
+	var req dto.UpdateUserStatusRequest
+	if !helper.BindJSON(c, &req) {
+		return
+	}
+	res, err := h.admin.SetUserStatus(c.Request.Context(), helper.ActorFrom(c), userID, req)
+	if err != nil {
+		helper.Fail(c, err)
+		return
+	}
+	helper.OK(c, "user status updated", res)
+}
+
 func (h *AdminHandler) ListRequests(c *gin.Context) {
 	status := c.Query("status")
 	pagination := helper.PaginationFrom(c)
@@ -133,16 +150,39 @@ func (h *AdminHandler) AssignDoctor(c *gin.Context) {
 }
 
 
+func parseOptionalBoolQuery(c *gin.Context, key string) (*bool, bool) {
+	raw := strings.TrimSpace(c.Query(key))
+	if raw == "" {
+		return nil, true
+	}
+	v, err := strconv.ParseBool(raw)
+	if err != nil {
+		helper.Fail(c, utils.BadRequest(key+" must be true or false"))
+		return nil, false
+	}
+	return &v, true
+}
+
+func (h *AdminHandler) ListDoctors(c *gin.Context) {
+	isActive, ok := parseOptionalBoolQuery(c, "is_active")
+	if !ok {
+		return
+	}
+	search := helper.SearchQuery(c)
+	pagination := helper.PaginationFrom(c)
+	res, err := h.admin.ListStaff(c.Request.Context(), helper.ActorFrom(c), utils.RoleDoctor, isActive, search, pagination)
+	if err != nil {
+		helper.Fail(c, err)
+		return
+	}
+	helper.OK(c, "doctors retrieved", res)
+}
+
 func (h *AdminHandler) ListStaff(c *gin.Context) {
 	role := strings.TrimSpace(c.Query("role"))
-	var isActive *bool
-	if raw := strings.TrimSpace(c.Query("is_active")); raw != "" {
-		v, err := strconv.ParseBool(raw)
-		if err != nil {
-			helper.Fail(c, utils.BadRequest("is_active must be true or false"))
-			return
-		}
-		isActive = &v
+	isActive, ok := parseOptionalBoolQuery(c, "is_active")
+	if !ok {
+		return
 	}
 
 	search := helper.SearchQuery(c)

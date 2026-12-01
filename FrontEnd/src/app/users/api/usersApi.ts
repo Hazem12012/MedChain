@@ -7,7 +7,7 @@ import type {
   CreateReceptionistPayload,
   FilterParams,
   StaffUser,
-  UpdateDoctorStatusPayload,
+  UpdateUserStatusPayload,
 } from '../types';
 
 export const usersApi = {
@@ -18,11 +18,15 @@ export const usersApi = {
   createReceptionist: (payload: CreateReceptionistPayload) =>
     api.post<StaffUser>('/admin/receptionists', payload),
 
-  /** PATCH /admin/doctors/:id/status */
-  updateDoctorStatus: (id: number, payload: UpdateDoctorStatusPayload) =>
-    api.patch<StaffUser>(`/admin/doctors/${id}/status`, payload),
+  /** PATCH /admin/users/:id/status */
+  updateUserStatus: (id: number, payload: UpdateUserStatusPayload) =>
+    api.patch<StaffUser>(`/admin/users/${id}/status`, payload),
 
   /** GET /admin/staff */
   getStaffUsers: (filter: FilterParams) =>
     api.get<Paginated<StaffUser> | StaffUser[]>('/admin/staff', compact(filter)),
+
+  /** GET /admin/doctors */
+  getDoctors: (filter: Omit<FilterParams, 'role'> = {}) =>
+    api.get<Paginated<StaffUser> | StaffUser[]>('/admin/doctors', compact(filter)),
 };

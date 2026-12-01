@@ -35,3 +35,15 @@ export function useGetStaffUsers(filter: FilterParams) {
     placeholderData: keepPreviousData,
   });
 }
+
+export function useGetDoctors(filter: Omit<FilterParams, 'role'> = {}, enabled = true) {
+  return useQuery({
+    queryKey: staffKeys.doctors(filter),
+    queryFn: async () => {
+      const res = await usersApi.getDoctors(filter);
+      return normalizePaginated(res, filter.page ?? 1, filter.limit ?? 100);
+    },
+    enabled,
+    placeholderData: keepPreviousData,
+  });
+}

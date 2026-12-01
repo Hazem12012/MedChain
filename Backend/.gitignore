@@ -1,25 +1,8 @@
 # Environment variables
 .env
 .env.*
-!.env.example
 
 # Air & build outputs
-cmd/api/tmp/
 tmp/
 *.exe
-*.dll
-*.so
-*.dylib
-main
-api
 
-# Test & coverage artifacts
-*.test
-*.out
-coverage.html
-
-# IDE / OS
-.idea/
-.vscode/
-.DS_Store
-Thumbs.db

@@ -104,21 +104,50 @@ func (s *AdminService) SetDoctorStatus(
 	doctorID uint,
 	req dto.UpdateDoctorStatusRequest,
 ) (*dto.UserResponse, error) {
+	return s.setAccountStatus(ctx, actor, doctorID, *req.IsActive, "doctor not found", "target user is not a specialist doctor", utils.RoleDoctor)
+}
+
+// SetUserStatus activates or deactivates a staff user account (doctor or receptionist).
+func (s *AdminService) SetUserStatus(
+	ctx context.Context,
+	actor utils.Actor,
+	userID uint,
+	req dto.UpdateUserStatusRequest,
+) (*dto.UserResponse, error) {
+	return s.setAccountStatus(ctx, actor, userID, *req.IsActive, "user not found", "target user must be a doctor or receptionist", utils.RoleDoctor, utils.RoleReceptionist)
+}
+
+func (s *AdminService) setAccountStatus(
+	ctx context.Context,
+	actor utils.Actor,
+	userID uint,
+	isActive bool,
+	notFoundMsg string,
+	invalidRoleMsg string,
+	allowedRoles ...string,
+) (*dto.UserResponse, error) {
 	if err := s.ensureAdmin(ctx, actor); err != nil {
 		return nil, err
 	}
-	target, err := s.users.GetByID(ctx, doctorID)
+	target, err := s.users.GetByID(ctx, userID)
 	if err != nil {
 		if errors.Is(err, utils.ErrNotFound) {
-			return nil, utils.NotFound("doctor not found")
+			return nil, utils.NotFound(notFoundMsg)
 		}
 		return nil, utils.Internal(err)
 	}
-	if target.Role != utils.RoleDoctor {
-		return nil, utils.BadRequest("target user is not a specialist doctor")
+	roleAllowed := false
+	for _, r := range allowedRoles {
+		if target.Role == r {
+			roleAllowed = true
+			break
+		}
+	}
+	if !roleAllowed {
+		return nil, utils.BadRequest(invalidRoleMsg)
 	}
 
-	updated, err := s.users.UpdateActiveStatus(ctx, doctorID, *req.IsActive)
+	updated, err := s.users.UpdateActiveStatus(ctx, userID, isActive)
 	if err != nil {
 		return nil, utils.Internal(err)
 	}
