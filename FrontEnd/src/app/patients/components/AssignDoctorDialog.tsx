@@ -1,9 +1,13 @@
-import { Input, Text } from "@chakra-ui/react";
-import { useState } from "react";
+import { Text } from "@chakra-ui/react";
+import { useMemo, useState } from "react";
 
 import { FormDialog } from "@/core/components/form/FormDialog";
 import { FormField } from "@/core/components/form/FormField";
 import { getFieldErrors } from "@/core/utils/errors";
+import BaseSelect, {
+  type BaseSelectOptionsType,
+} from "@/core/components/form/BaseSelect";
+import { useGetDoctors } from "@/app/users/hooks/usersQuery";
 
 import { useAssignDoctor } from "../hooks/usePatients";
 import type { AdminPatient } from "../types";
@@ -20,6 +24,16 @@ export function AssignDoctorDialog({
   const [doctorId, setDoctorId] = useState("");
   const [error, setError] = useState<string>();
   const assign = useAssignDoctor();
+  const doctorsQuery = useGetDoctors({ is_active: true, limit: 100 }, !!patient);
+
+  const doctorOptions: BaseSelectOptionsType[] = useMemo(
+    () =>
+      (doctorsQuery.data?.items ?? []).map((doc) => ({
+        label: doc.specialty ? `${doc.name} (${doc.specialty})` : doc.name,
+        value: String(doc.id),
+      })),
+    [doctorsQuery.data?.items],
+  );
 
   const close = () => {
     setDoctorId("");
@@ -31,7 +45,7 @@ export function AssignDoctorDialog({
   const submit = async () => {
     const id = Number(doctorId);
     if (!Number.isInteger(id) || id <= 0) {
-      setError("Enter a valid doctor ID");
+      setError("Select a valid doctor");
       return;
     }
     if (!patient) return;
@@ -59,14 +73,18 @@ export function AssignDoctorDialog({
           : " — unassigned"}
       </Text>
       <FormField
-        label="Doctor ID"
+        label="Doctor Name"
         required
         error={error ?? getFieldErrors(assign.error).doctor_id}>
-        <Input
-          type="number"
-          min={1}
-          value={doctorId}
-          onChange={(e) => setDoctorId(e.target.value)}
+        <BaseSelect
+          options={doctorOptions}
+          placeholder="Select a doctor"
+          loading={doctorsQuery.isLoading}
+          value={doctorId ? [doctorId] : []}
+          onValueChange={(e) => {
+            setDoctorId(e.value[0] ?? "");
+            setError(undefined);
+          }}
         />
       </FormField>
     </FormDialog>

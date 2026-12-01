@@ -25,4 +25,8 @@ export const usersApi = {
   /** GET /admin/staff */
   getStaffUsers: (filter: FilterParams) =>
     api.get<Paginated<StaffUser> | StaffUser[]>('/admin/staff', compact(filter)),
+
+  /** GET /admin/doctors */
+  getDoctors: (filter: Omit<FilterParams, 'role'> = {}) =>
+    api.get<Paginated<StaffUser> | StaffUser[]>('/admin/doctors', compact(filter)),
 };

@@ -2,7 +2,6 @@ package router
 
 import (
 	"github.com/gin-gonic/gin"
-
 	"medchain/internal/config"
 	"medchain/internal/handler"
 	"medchain/internal/helper"
@@ -11,7 +10,6 @@ import (
 	"medchain/internal/utils"
 )
 
-// Dependencies groups all injected collaborators required to build the HTTP router.
 type Dependencies struct {
 	Config              *config.Config
 	TokenManager        *helper.TokenManager
@@ -23,7 +21,6 @@ type Dependencies struct {
 	DoctorHandler       *handler.DoctorHandler
 }
 
-// New constructs and configures the Gin engine with middlewares and role-grouped routes.
 func New(deps Dependencies) *gin.Engine {
 	gin.SetMode(deps.Config.GinMode)
 
@@ -55,6 +52,7 @@ func New(deps Dependencies) *gin.Engine {
 	admin.Use(middleware.RoleRequired(utils.RoleAdminDoctor))
 	{
 		admin.GET("/staff", deps.AdminHandler.ListStaff)
+		admin.GET("/doctors", deps.AdminHandler.ListDoctors)
 		admin.POST("/doctors", deps.AdminHandler.CreateDoctor)
 		admin.POST("/receptionists", deps.AdminHandler.CreateReceptionist)
 		admin.PATCH("/doctors/:id/status", deps.AdminHandler.UpdateDoctorStatus)
@@ -66,7 +64,7 @@ func New(deps Dependencies) *gin.Engine {
 		admin.POST("/patients/:id/assign", deps.AdminHandler.AssignDoctor)
 	}
 
-	// Receptionist routes (admin_doctor may also submit Form_1)
+	// Receptionist routes
 	patients := protected.Group("/patients")
 	patients.Use(middleware.RoleRequired(utils.RoleReceptionist, utils.RoleAdminDoctor))
 	{

@@ -32,7 +32,7 @@ type Config struct {
 	SeedAdminPassword string
 }
 
-// Load reads .env (if present) and parses environment variables into Config.
+// Load reads .env 
 func Load() (*Config, error) {
 	_ = godotenv.Load(".env")
 	_ = godotenv.Load("../../.env")
@@ -81,7 +81,7 @@ func Load() (*Config, error) {
 	return cfg, nil
 }
 
-// DSN builds the PostgreSQL connection string.
+// DSN connection string
 func (c *Config) DSN() string {
 	return fmt.Sprintf(
 		"host=%s user=%s password=%s dbname=%s port=%s sslmode=%s TimeZone=UTC",
