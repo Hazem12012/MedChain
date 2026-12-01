@@ -58,6 +58,7 @@ func New(deps Dependencies) *gin.Engine {
 		admin.POST("/doctors", deps.AdminHandler.CreateDoctor)
 		admin.POST("/receptionists", deps.AdminHandler.CreateReceptionist)
 		admin.PATCH("/doctors/:id/status", deps.AdminHandler.UpdateDoctorStatus)
+		admin.PATCH("/users/:id/status", deps.AdminHandler.UpdateUserStatus)
 		admin.GET("/requests", deps.AdminHandler.ListRequests)
 		admin.PATCH("/requests/:id", deps.AdminHandler.DecideRequest)
 		admin.GET("/patients", deps.AdminHandler.ListPatients)

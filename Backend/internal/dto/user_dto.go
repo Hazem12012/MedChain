@@ -26,6 +26,11 @@ type UpdateDoctorStatusRequest struct {
 	IsActive *bool `json:"is_active" binding:"required"`
 }
 
+// UpdateUserStatusRequest is the payload for PATCH /api/v1/admin/users/:id/status.
+type UpdateUserStatusRequest struct {
+	IsActive *bool `json:"is_active" binding:"required"`
+}
+
 // UserResponse exposes safe staff user fields without password hashes.
 type UserResponse struct {
 	ID        uint      `json:"id"`

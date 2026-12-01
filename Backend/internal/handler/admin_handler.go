@@ -63,6 +63,23 @@ func (h *AdminHandler) UpdateDoctorStatus(c *gin.Context) {
 	helper.OK(c, "doctor status updated", res)
 }
 
+func (h *AdminHandler) UpdateUserStatus(c *gin.Context) {
+	userID, ok := helper.ParseID(c, "id")
+	if !ok {
+		return
+	}
+	var req dto.UpdateUserStatusRequest
+	if !helper.BindJSON(c, &req) {
+		return
+	}
+	res, err := h.admin.SetUserStatus(c.Request.Context(), helper.ActorFrom(c), userID, req)
+	if err != nil {
+		helper.Fail(c, err)
+		return
+	}
+	helper.OK(c, "user status updated", res)
+}
+
 func (h *AdminHandler) ListRequests(c *gin.Context) {
 	status := c.Query("status")
 	pagination := helper.PaginationFrom(c)
